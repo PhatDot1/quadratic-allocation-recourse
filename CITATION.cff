@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite the companion manuscript and identify the revision used."
+title: Two-Stage Online Quadratic Allocation with Recourse
+type: software
+authors:
+  - family-names: Loughran
+    given-names: Patrick S J
+license: MIT
