@@ -8,7 +8,12 @@ authors:
 license: MIT
 repository-code: "https://github.com/PhatDot1/quadratic-allocation-recourse"
 preferred-citation:
-  type: unpublished
+  type: generic
+  year: 2026
+  date-published: "2026-12-23"
+  publisher:
+    name: Zenodo
+  url: "https://doi.org/10.5281/zenodo.25558782"
   title: "Two-Stage Online Quadratic Allocation with Recourse"
   authors:
     - family-names: Loughran

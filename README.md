@@ -2,7 +2,7 @@
 
 Patrick S J Loughran · Research manuscript and reproducibility materials
 
-[Preprint](paper/preprint.pdf) · [Reserved DOI](https://doi.org/10.5281/zenodo.25558782) · [Anonymous paper](paper/anonymous.pdf) · [Source](paper/main.tex) · [Measurements](experiments/results.json)
+[Preprint](paper/preprint.pdf) · [Zenodo preprint, 23 December 2026](https://doi.org/10.5281/zenodo.25558782) · [Anonymous paper](paper/anonymous.pdf) · [Source](paper/main.tex) · [Measurements](experiments/results.json)
 
 How much does moving reserved work help when demand is unknown? Exact threshold testing at a supplied plan is NP-complete for unrestricted types. Both evaluation and policy optimization admit fully polynomial approximation schemes. Exact hardness of optimizing the plan itself remains open here.
 
