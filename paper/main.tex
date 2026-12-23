@@ -15,8 +15,8 @@
 \ifdefined\AnonymousReview
 \date{}
 \else
-\hypersetup{pdfauthor={Patrick S J Loughran},pdftitle={Two-Stage Online Quadratic Allocation with Recourse},pdfsubject={Preprint v1.0.0, DOI 10.5281/zenodo.25558782}}
-\date{\small Preprint v1.0.0\quad\href{https://doi.org/10.5281/zenodo.25558782}{doi:10.5281/zenodo.25558782}}
+\hypersetup{pdfauthor={Patrick S J Loughran},pdftitle={Two-Stage Online Quadratic Allocation with Recourse},pdfsubject={Preprint v1.1.0}}
+\date{\small Preprint v1.1.0\quad Earlier version (v1.0.0): \href{https://doi.org/10.5281/zenodo.25558782}{doi:10.5281/zenodo.25558782}}
 \fi
 \begin{document}
 \maketitle
@@ -49,9 +49,11 @@ Put $S=\sum 1/w_i$, $q=Q/S$, $A=E/S$, and let $\E$ denote the weighted mean with
 There is a unique $y_*\in(0,1/(A+1))$ by opposing strict monotonicity. Write $R_*=1+\delta$, $z_*=y_*/\delta$, $c_*=\delta/A$.
 
 \begin{theorem}
-Suppose $n\ge2$, $c_*<1$, $z_*\ge1/A$ and $z_*\le B_i\le y_*/c_*$ for all $i$. The minimax ratio equals $R_*$ precisely for $0\le\kappa\le A/\delta-1$. A constant normalized plan $y_*$ and redistribution $r_i=y_*-c_*(Z_i-\E Z)$ in normalized units attain it. For larger prices the ratio is strictly higher.
+Suppose $n\ge2$, $A\ge1$, $c_*<1$, $z_*\ge1/A$ and $z_*\le B_i\le y_*/c_*$ for all $i$. The minimax ratio equals $R_*$ precisely for $0\le\kappa\le A/\delta-1$. A constant normalized plan $y_*$ and redistribution $r_i=y_*-c_*(Z_i-\E Z)$ in normalized units attain it. For larger prices the ratio is strictly higher.
 \end{theorem}
 \begin{proof}
+Since $y_*/c_*=A z_*$ and $z_*>0$, the cap interval is empty for $A<1$ and collapses to a point for $A=1$. The theorem makes no claim outside its cap conditions.
+
 Silence has comparator cost $1/(A+1)$. Any plan with mean $y<y_*$ loses strictly since $C(y_*)=R_* /(A+1)$. The uniform shock $z_*$ has comparator cost $1/A+z_*^2$ by its marginal price. At $y_*$ the gap
 $C(y)+2yz_*-\delta z_*^2-R_*/A$ vanishes and is strictly increasing for $y\ge y_*$. These two tests use Jensen only. At positive switching price equality on silence requires a uniform normalized plan.
 
@@ -87,7 +89,12 @@ Plan $y$ per resource and use $r_i=y-c(d_i-\E d)$.
 \begin{proof}
 By symmetry only $y$ matters. Silence excludes $y<.09$ at $9/8$ and the uniform shock $.912$ excludes $y>.114$ by substitution and monotonicity. On this interval redistribution is feasible since $c<.039$. The online cost is $C(y)+2y\E d+\E d^2-c\operatorname{Var}d$.
 
-At any worst input, a coordinate with positive offline late allocation cannot have strictly positive demand. Indeed its demand is below the offline half price, at most $1/3$. Perturb it by $\pm h$ and offset the change in that late allocation, moving the opposite amount into the early total. The average comparator cost increases by at most $h^2/48$, whereas online cost increases by at least $(1-c)h^2/4$. The gap therefore strictly increases in one direction.
+At any worst input, a coordinate with positive offline late allocation cannot have strictly positive demand. Indeed its demand is below the offline half price, at most $1/3$. Perturb it by $\pm h$ and offset the change in that late allocation, moving the opposite amount into the early total. The average comparator cost increases by at most $h^2/48$, whereas online cost increases by at least $(1-c)h^2/4$. For sufficiently small $h>0$ both moves are feasible since the early total is positive and this coordinate is interior. The mean increase in the gap against the reoptimized comparator is at least
+\[
+ h^2\left(\frac{1-c}{4}-\frac{R}{48}\right)
+ \ge h^2\left(\frac{1-.039}{4}-\frac{9/8}{48}\right)>0.
+\]
+Thus one direction strictly improves the gap.
 
 The remaining positive entries have zero offline late allocation. Their common lower threshold is $1/(4-f)$ when their fraction is $f$. At fixed sum their equalization preserves the comparator price and maximizes the gap by the negative coefficient of their squared norm. Optimizing the common height yields $y/[R-1+c(1-f)]$, strictly between $1/3$ and one by the stated bounds. Substitution gives $G_f$. Finally $y=.1,R=9/8$ passes all five tests even at $c=0$. At $c=0$ the $f=1/4$ test has minimum zero at that $y$ and is strictly worse for smaller $R$. This proves both the bracket and the locked endpoint.
 \end{proof}

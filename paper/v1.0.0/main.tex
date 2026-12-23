@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\OPT}{\mathrm{OPT}}
+\title{Two-Stage Online Quadratic Allocation with Recourse}
+\usepackage{tikz,setspace}
+\definecolor{tealblue}{RGB}{0,102,118}
+\onehalfspacing
+\ifdefined\AnonymousReview\author{}\else\author{Patrick S J Loughran}\fi
+\setlength{\emergencystretch}{2em}
+\ifdefined\AnonymousReview
+\date{}
+\else
+\hypersetup{pdfauthor={Patrick S J Loughran},pdftitle={Two-Stage Online Quadratic Allocation with Recourse},pdfsubject={Preprint v1.0.0, DOI 10.5281/zenodo.25558782}}
+\date{\small Preprint v1.0.0\quad\href{https://doi.org/10.5281/zenodo.25558782}{doi:10.5281/zenodo.25558782}}
+\fi
+\begin{document}
+\maketitle
+\begin{abstract}
+A planner splits fixed volume between immediate execution and a late reservation. After observing resource-specific demand, the planner may redistribute the reservation at quadratic cost. For rational inputs, deciding whether a given plan violates a competitive threshold is NP-complete, even with unit volume, unit demand cap and a common finite relative switching price. Yet both evaluating a plan and optimizing it admit fully polynomial-time approximation schemes. The algorithm rounds the informed comparator and a dual price while retaining continuous demand. Exact separation is polynomial for a fixed number of resource types including the proposed reservations. We also identify when redistribution has zero marginal minimax value and derive the full competitive curve for four identical resources.
+\end{abstract}
+\noindent\textbf{Keywords}\quad online allocation, competitive analysis, quadratic recourse, approximation schemes
+
+\section{Problem}
+Consider a computing job that can run now or during a later window. Reserving capacity for later exposes the job to background loads. The operator can move reserved work between machines after seeing these loads, but cannot recover unused time in the first window. If power grows quadratically with load, moving the job changes both processing cost and the cost of migration. The question is how much advance knowledge of the loads would save in the worst case.
+
+Choose $u,v\ge0$ with $\sum_i(u_i+v_i)=Q>0$. After $d\in[0,M]^n$ is revealed, choose $r\ge0$ with $\sum r_i=\sum v_i$. Pay
+\[
+ \sum_i \bigl(w_i[a_i u_i^2+(r_i+d_i)^2]+K_i(r_i-v_i)^2\bigr),
+\]
+where the summation covers all three terms, $a_i,w_i>0$, $K_i\ge0$. At infinite switching price impose $r=v$. The comparator knows $d$ before committing, so can choose $v=r$ without penalty. We minimize the maximum cost divided by this strictly positive comparator cost. There are no separate routing restrictions. Prices describe resource costs, not probabilities.
+
+Averaging feasible decisions and their continuations for each fixed input proves that randomization cannot improve the competitive ratio against oblivious inputs. Identical late types can likewise be symmetrized by averaging over permutations. Early execution of any total $U$ always costs $U^2/E$ at optimum, where $E=\sum_i1/(w_i a_i)$, by Cauchy--Schwarz. This eliminates all early heterogeneity except $E$.
+
+\paragraph{How the results fit together.}
+Theorems 1 and 2 isolate the value of moving work by comparing spatial concentration with uncertainty about total load. Theorem 3 compresses the adversary's continuous choices to two prices and integer counts. These counts give short certificates but can encode PARTITION (Theorem 4). Theorem 5 bypasses the counts. It approximates the two costs multiplicatively, so it can tolerate uncertainty about the sign of a small difference. Its outer search chooses the plan itself.
+
+\section{The plateau}
+Put $S=\sum 1/w_i$, $q=Q/S$, $A=E/S$, and let $\E$ denote the weighted mean with masses $1/(S w_i)$. Express all late quantities in units $q/w_i$ and divide costs by $S q^2$. Write $Z_i=w_i d_i/q$, with caps $B_i=w_i M/q$. A normalized late plan of mean $y$ leaves early cost $(1-y)^2/A$. Here $K_i=\kappa w_i$. Let
+\[
+ C(y)=(1-y)^2/A+y^2,\quad
+ \delta=\frac{(1-(A+1)y_*)^2}{A},\qquad
+ A(A+1)y_*^2=\delta(1+\delta).
+\]
+There is a unique $y_*\in(0,1/(A+1))$ by opposing strict monotonicity. Write $R_*=1+\delta$, $z_*=y_*/\delta$, $c_*=\delta/A$.
+
+\begin{theorem}
+Suppose $n\ge2$, $c_*<1$, $z_*\ge1/A$ and $z_*\le B_i\le y_*/c_*$ for all $i$. The minimax ratio equals $R_*$ precisely for $0\le\kappa\le A/\delta-1$. A constant normalized plan $y_*$ and redistribution $r_i=y_*-c_*(Z_i-\E Z)$ in normalized units attain it. For larger prices the ratio is strictly higher.
+\end{theorem}
+\begin{proof}
+Silence has comparator cost $1/(A+1)$. Any plan with mean $y<y_*$ loses strictly since $C(y_*)=R_* /(A+1)$. The uniform shock $z_*$ has comparator cost $1/A+z_*^2$ by its marginal price. At $y_*$ the gap
+$C(y)+2yz_*-\delta z_*^2-R_*/A$ vanishes and is strictly increasing for $y\ge y_*$. These two tests use Jensen only. At positive switching price equality on silence requires a uniform normalized plan.
+
+The proposed redistribution is nonnegative by the upper caps. At the threshold its cost is
+$C(y_*)+2y_*\mu+\E Z^2-c_*\operatorname{Var}Z$, $\mu=\E Z$. Lower prices can only reduce it. For any comparator late vector $V$ put $v=\E V$, $v_0=1/(A+1)$ and $H=(A+1)y_*$. Subtract this cost from $R_*$ times comparator cost. Expanding gives
+\[
+ \frac{\E\bigl[(R_*(V-v)+H(Z-\mu))^2\bigr]}{R_*}
+ +\frac{[H(v-v_0)+\delta\mu]^2}{\delta}
+ +2(R_*-H)\E[VZ],
+\]
+where the first numerator means the mean of the squared bracket. Indeed $H^2=R_*(\delta+c_*)$ and $H v_0=y_*$. All terms are nonnegative.
+
+For strictness take a nonempty proper subset of mass $f$ and set its shock to
+$z=y_*/[\delta+(1-f)c_*]$, zero elsewhere. The offline half marginal price is $1/(A+1-f)$, at most $z$ since $z=z_* A/(A+1-f)$. The online gap is
+\[
+ C(y_*)-R_* /(A+1-f)+f y_*^2/[\delta+(1-f)c_*]=0.
+\]
+At higher prices the optimal redistribution has coefficient $c=1/(1+\kappa)<c_*$ and remains feasible. Its cost increases by $(c_*-c)\operatorname{Var}Z>0$. Compactness and the necessary equality conditions exclude every policy at $R_*$. The same argument applies at $c=0$.
+\end{proof}
+
+\section{The complete four-resource curve}
+Set $n=Q=4$, $M=w_i=1$, $A=3$. This includes $a=(1/4,1/4,1/2,1/2)$ and the homogeneous $a_i=1/3$. The theorem gives
+$y_*=0.103277609$ (rounded), $R_*=1.114813121$ (rounded) and $\kappa_*=25.1294178$ (rounded). The same plateau holds with two weights $20/21$ and two $20/19$ and $a_i=1/3$.
+
+\begin{theorem}
+For $\kappa\ge\kappa_*$ let $c=1/(1+\kappa)$, including $c=0$. The optimum is the smallest $R\in[R_*,9/8]$ for which some $y\in[.09,.114]$ satisfies
+\[
+ G_f=C(y)-\frac R{4-f}+\frac{f y^2}{R-1+c(1-f)}\le0
+ \qquad(f=0,1/4,1/2,3/4,1).
+\]
+Plan $y$ per resource and use $r_i=y-c(d_i-\E d)$.
+\end{theorem}
+\begin{proof}
+By symmetry only $y$ matters. Silence excludes $y<.09$ at $9/8$ and the uniform shock $.912$ excludes $y>.114$ by substitution and monotonicity. On this interval redistribution is feasible since $c<.039$. The online cost is $C(y)+2y\E d+\E d^2-c\operatorname{Var}d$.
+
+At any worst input, a coordinate with positive offline late allocation cannot have strictly positive demand. Indeed its demand is below the offline half price, at most $1/3$. Perturb it by $\pm h$ and offset the change in that late allocation, moving the opposite amount into the early total. The average comparator cost increases by at most $h^2/48$, whereas online cost increases by at least $(1-c)h^2/4$. The gap therefore strictly increases in one direction.
+
+The remaining positive entries have zero offline late allocation. Their common lower threshold is $1/(4-f)$ when their fraction is $f$. At fixed sum their equalization preserves the comparator price and maximizes the gap by the negative coefficient of their squared norm. Optimizing the common height yields $y/[R-1+c(1-f)]$, strictly between $1/3$ and one by the stated bounds. Substitution gives $G_f$. Finally $y=.1,R=9/8$ passes all five tests even at $c=0$. At $c=0$ the $f=1/4$ test has minimum zero at that $y$ and is strictly worse for smaller $R$. This proves both the bracket and the locked endpoint.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule
+$\kappa$&0 to $\kappa_*$&26&30&50&500&$\infty$\\
+\midrule
+Ratio&1.114813&1.115118&1.116312&1.119596&1.124440&1.125000\\
+\bottomrule
+\end{tabular}
+\end{center}
+Values are rounded. The exact feasibility test intersects five intervals. The accompanying rational checker uses supporting lines instead, verifying upper witnesses and empty lower intersections.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,x=.95cm,y=.8cm]
+\foreach \y/\t in {.36/1.115,1.8/1.119,3.24/1.123,3.96/1.125}{
+\draw[gray!25] (0,\y)--(12,\y);
+\node[left] at (0,\y){\t};}
+\draw[->] (0,0)--(12.4,0);
+\draw[->] (0,0)--(0,4.4);
+\foreach \x/\t in {0/0,4/9,8/99,12/999}{\draw (\x,0)--(\x,-.1) node[below]{\t};}
+\draw[dashed] (0,3.96)--(12,3.96);
+\node[below] at (2,3.96){Locked limit};
+\input{curvepoints.tex}
+\fill[tealblue] (5.66852,.29272) circle (2pt);
+\node[above left] at (5.66852,.29272){$\kappa_*\approx25.13$};
+\end{tikzpicture}
+\caption{Four-resource competitive ratio versus $\kappa$ on a $\log(1+\kappa)$ axis. Segments join numerical evaluations of Theorem 2. The dot marks the end of the exact plateau.}
+\end{figure}
+\section{Heterogeneous separation}
+Return to original units and arbitrary finite $K_i$. Fix a first decision and trial $R>1$. Write $T=\sum v_i$. The offline half price $p$ satisfies
+\[
+ Ep+\sum_i(p/w_i-d_i)_+=Q,\quad
+ \OPT=Ep^2+\sum_i w_i\max(d_i,p/w_i)^2.
+\]
+The online cost after optimal recourse is the maximum over $\ell$ of
+\[
+ (Q-T)^2/E+2\ell T+\sum_i
+ [w_i d_i^2+K_i v_i^2-(\ell+K_i v_i-w_i d_i)_+^2/(w_i+K_i)]
+\]
+for optimally distributed early flow. For an arbitrary supplied $u$, replace $(Q-T)^2/E$ in the online formula by $\sum_i w_i a_i u_i^2$. The change is constant in both prices and demand, so the separation proof is unchanged. These formulas follow by completing squares, with $r_i=(\ell+K_i v_i-w_i d_i)_+/(w_i+K_i)$ summing to $T$. At $T=0$ a sufficiently low finite price suffices.
+
+\begin{theorem}
+At a maximizer of the online minus $R$ times offline gap one may impose both properties below.
+\begin{enumerate}
+\item Globally at most one $i$ has $0<d_i<\min(M,p/w_i)$.
+\item Every high coordinate $d_i\ge p/w_i$ equals
+\[
+ \operatorname{clip}_{[p/w_i,M]}
+ \frac{\ell+K_i v_i}{w_i+(R-1)(w_i+K_i)}.
+\]
+\end{enumerate}
+For fixed number $k$ of distinct $(w_i,K_i,v_i)$ types, separation at rational input is polynomial in the explicitly listed book size and rational bit lengths.
+\end{theorem}
+\begin{proof}
+Fix optimal prices at a worst input. Any improvement at those prices preserving the offline clearing equation also improves the original maximum. On the lower interval the individual summand is convex since its half curvature is either $w_i$ or $w_i-w_i^2/(w_i+K_i)$. Two interior entries admit opposite equal transfers in both directions. Choose among maximizing inputs at those prices one maximizing squared norm. Convexity forces both perturbed objectives to tie, while one norm strictly increases. On the upper interval the summand is strictly concave and independent of the clearing equation. Its derivative gives the clipped formula.
+
+Enumerate counts per type of zeros, low caps $M\le p/w_i$, highs, and the optional interior entry. Entries exactly at the price threshold count as high when eligible. At most $(n+1)^{O(k)}$ patterns arise. Clearing fixes $p$ or determines the interior entry affinely in $p$. All admissibility constraints are linear. Bound $\ell$ between $\min_i(-K_i v_i)$ and $\max_i[w_iM+(w_i+K_i)Q]$. Each clipped height and positive part splits the $(p,\ell)$ polygon along a constant number of lines per type. On each cell the gap is quadratic. Test vertices, edge stationary points and interior negative-definite stationary points. Singular flat maxima extend to a boundary. This uses only rational arithmetic. The enumeration is not a polynomial bound for unbounded type count.
+\end{proof}
+
+\paragraph{A common high level can fail.}
+Take $Q=4,M=1$, two copies each of $(w,K,v)=(1,100,3/20),(2,200,1/5)$, $a_i=1/10$ and $R=5/4$. The unique worst vector has two copies each of $194/315$ and $247/315$. Its gap is $44819/63000$. To exclude low coordinates, upper bound online by locking and lower bound offline by dual price $p_0=4/30$. Relative to the resulting unconstrained high peak, each coordinate $d_i\le p_0/w_i$ loses at least
+$(R-1)w_i(v_i/(R-1)-p_0/w_i)^2-Rp_0^2/w_i$.
+Either loss suffices by exact substitution. Above all thresholds the gap is strictly concave since locking contributes a negative definite quadratic to the gap and optimizing recourse subtracts a convex function of demand (a supremum of affine improvements). The checker verifies the maximizer. This is a separation example for a trial plan.
+
+\paragraph{How large is the benefit?}
+Hold $n=Q=M=4$, $w_i=1$. At $A=3$ silence and the uniform shock still give the lower bound $R_*$, while the locked policy has ratio at most $9/8$ even on this larger box. To see the latter, repeat the perturbation argument at $c=0,y=.1,R=9/8$; the same maximizing height $.8$ fits. Hence the benefit is at most $.010187$ rounded upward. For $a=(3,3,6,6)$ we have $A=1/4$. Free recourse with $y=.7$ passes $R=1.14$ with maximum unnormalized gap $-31/125$ by exact separation. Under locking, one uniformly located shock of size four gives per-resource comparator cost five. The online average is at least $4(1-y)^2+y^2+2y+4$, minimized at $.6$. Thus every policy incurs ratio at least $1.24$ on some branch. The gain is at least ten percentage points. Changing $A$ explains this contrast. A homogeneous book with the same $A$ gives identical values. No universal amplification from weight dispersion is inferred.
+
+\section{Unrestricted types: strict separation is NP-complete}
+
+Given a feasible rational plan and rational $R>1$, \emph{strict violation} asks whether some demand makes optimal causal cost strictly greater than $R\OPT$. This is a question about a supplied plan. All lists are explicit and rationals are binary encoded.
+
+\begin{theorem}
+Strict violation is NP-complete, and universal validity is coNP-complete. Hardness holds with $Q=M=1$, all $a_i=1/3$, all $K_i/w_i=99$, $\sum_i 1/w_i=1$, $u_i=.9/w_i$, $v_i=.1/w_i$, and $1.122\le R\le1.123$. Only the weights and the test ratio vary.
+\end{theorem}
+\begin{proof}
+Membership follows from the preceding planar construction. A witness specifies one pattern and one rational point. A cell maximum occurs at an intersection of two lines, an edge stationary point or a two-dimensional stationary point. All have polynomial encoding length because each coefficient is formed from polynomially many rational sums and products of bounded degree, and only constant-size linear systems are solved. The verifier may instead evaluate the primal optimum at the induced demand by rational marginal-price inversion.
+
+\paragraph{Exact continuous envelope.}
+Write $s_i=1/w_i$, so $\sum s_i=1$, and use these masses for expectations. In normalized units $x_i=d_i/s_i$ ranges up to $1/s_i$. For a comparator late vector $V$ the cost is $(1-\E V)^2/3+\E[(V+x)^2]$, where the expectation in the second term is of the square. A violation exists exactly when some feasible comparator gives a positive gap against the optimal causal response.
+
+It suffices to consider $x_i\le1$. For capped demands the optimal normalized response is $.1+(\E x-x_i)/100$, positive and conserving volume by construction. For larger demands use the response at the clipped vector. At each clipped coordinate this response is at most $.1$. Increasing its demand from one to $x_i$ changes the gap against the same comparator by at most
+\[
+ s_i(x_i-1)[.2-(R-1)(x_i+1)]\le0.
+\]
+Reoptimization only decreases the gap. This step matters because tiny masses allow large normalized inputs.
+
+Put $t=x+V$, $m=\E x$. The gap on the capped cube is
+\[
+ .28+.2m+.99\E[x^2]+.01m^2
+ -R\left[(1-\E t+m)^2/3+\E[t^2]\right].
+\]
+For an upper bound extend this polynomial to $0\le x_i\le t_i$ and remove the aggregate comparator constraint. At fixed $t$ the coefficient of $x_i^2$ is
+$s_i[.99+s_i(.01-R/3)]>0$. Moving each coordinate to a better endpoint leaves disjoint supports for $x,V$. The extended polynomial outside the cube is used only as a bound.
+
+Let $f$ be the mass of the demand support. Completing squares gives
+$(1-\E V)^2/3+\E[V^2]\ge1/(4-f)$ with equality for $V=1/(4-f)$ on the complement. At fixed mean demand, equalizing demands on the support maximizes the remaining expression since $.99-R<0$. Thus the exact maximum is
+\[
+ \max_{S\subseteq[n]} G_R(s(S)),\qquad
+ G_R(f)=.28-\frac R{4-f}+\frac{.01 f}{R-.99-.01f}.
+\]
+Indeed the optimum common demand $z=.1/(R-.99-.01f)$ lies strictly between $1/(4-f)$ and one. The constructed $V$ and $x$ are feasible, including empty and full supports. The upper bound is attained in the original problem.
+
+\paragraph{Strict threshold.}
+Set $a=9/1250$, $c(R)=(.306-.27R)/(2a)$ and
+$h(R)=(1.12-R)(R-.99)+a c(R)^2$. Direct multiplication gives
+\[
+ (4-f)(R-.99-.01f)G_R(f)=h(R)-a(f-c(R))^2.
+\]
+On the stated interval $.19<c<.22$, $-.20<h'<-.18$, and $h$ changes sign from positive to negative.
+
+Given a PARTITION instance of positive integers $b_i$ with total $B$, bisect this rational interval, keeping $h(L)>0\ge h(U)$ until $U-L<a/(400B^2)$. Take $R=L$. Thus $0<h(R)<a/(400B^2)$. Bisection takes $O(1+\log B)$ steps, and the endpoints have $O(1+\log B)$ bits. No irrational constant or equality oracle is needed.
+
+Assign masses $b_i/(10B)$ and append two masses $c-1/20$ and $19/20-c$. They are positive and sum with the items to one. Any strictly violating set must lie within $1/(20B)$ of $c$. It must include the first extra mass and exclude the second, since all original items together weigh $.1$. Its distance to $c$ is therefore $|2\sum_{i\in S} b_i-B|/(20B)$. This lies inside the open window exactly at a partition. Reciprocals and the supplied plan have polynomial bit lengths.
+\end{proof}
+
+The reduction uses the classical PARTITION problem \cite{part}. General hardness for continuous knapsack with convex utilities \cite{knap} does not itself imply hardness under the specific online and comparator objectives above. Here binary support emerges from a continuous response, and the admissible subset window is generated by the trial ratio. The proof gives no strong NP-hardness or constant-gap inapproximability. In the constructed family a reachable-sums dynamic program over $0,\ldots,B$ and the four choices of extra masses suffices. Dimension varies only for the complexity statement. Neither volume nor the ratio diverges. We do not infer hardness of optimizing the first plan.
+
+\section{Approximation with unrestricted types}
+
+\begin{theorem}
+For arbitrary positive rational $w_i,a_i,Q,M$ and finite rational $K_i\ge0$, there are fully polynomial-time approximation schemes for both the competitive ratio of a supplied plan and the minimum competitive ratio over first plans. The second scheme returns a rational feasible first plan. Neither algorithm requires a bound on the number of types or on price dispersion.
+\end{theorem}
+
+\begin{proof}
+Let $0<\varepsilon\le1$, $\eta=\varepsilon/10$ and $b=1+\eta$. Write $A_x(d)$ for optimal causal cost at plan $x=(u,v)$ and $O(d)$ for informed cost. Define
+\[
+ L=\frac{Q^2}{E+\sum_i1/w_i},\quad
+ H=\max_i\{w_i M+(w_i+K_i)Q\},\quad
+ U=\frac{\sum_i w_i[a_iQ^2+(Q+M)^2]}{L}.
+\]
+Silence minimizes informed cost, so $A_x(d)\ge O(d)\ge L>0$. Executing $r=v$ bounds every ratio by $U$. These numbers have polynomial bit length. In particular we need only logarithmic dependence on $U$.
+
+\paragraph{One price grid, no demand grid.}
+For a supplied plan retain its actual early cost $P=\sum_i w_i a_i u_i^2$. The dual response at price $\ell$ is
+\[
+ F_x(\ell,d)=P+2\ell\sum_i v_i+\sum_i\left[w_i d_i^2+K_i v_i^2
+ -\frac{(\ell+K_i v_i-w_i d_i)_+^2}{w_i+K_i}\right].
+\]
+Its maximum equals $A_x(d)$. At zero the sum of individual responses is at most $\sum v_i$ and at $H$ it is at least that large. Hence some optimal price lies in $[0,H]$, including when $\sum v_i=0$. Also $F_x(0,d)\ge0$ by nonnegativity of the uncoupled primal costs.
+
+Use zero and successive multiples by $b$ starting at $\eta L/(2Q)$ up to $H$. If an optimal price is below the first positive point, its advantage over zero is at most $\eta L$ by the formula. Otherwise rounding it down preserves at least $1/b$ of its value by concavity along the segment from zero. Thus
+\[
+ (1-\eta)A_x(d)\le\max_{\ell\ \mathrm{on\ grid}}F_x(\ell,d)\le A_x(d)
+\]
+uniformly in plan and demand. Cancellation among large signed dual summands is harmless since they are added exactly.
+
+\paragraph{Round the comparator.}
+An informed schedule is a vector $y=(y_0,\ldots,y_n)$ of nonnegative volumes summing to $Q$, with cost $C(y,d)=y_0^2/E+\sum_i w_i(y_i+d_i)^2$. Choose $N=\lceil(n+1)/\eta\rceil$ and tick size $h=Q/N$. Inflate an optimal schedule by $b$ and floor to ticks. At least $N$ ticks remain since fewer than $n+1$ ticks are lost. Discard excess ticks arbitrarily. Each component is at most $b$ times its original size. Consequently the minimum tick cost lies in $[O(d),b^2 O(d)]$ even when some optimal volumes vanish. This uses $d_i\ge0$. In particular the early bucket participates in the same inflation and flooring as every late slot. A zero slot stays zero, and no residual is forced into a slot of high marginal cost even when $E\ll\sum_i1/w_i$.
+
+\paragraph{A computable gap.}
+For $R\ge1$ let $D_R(x)$ maximize $F_x(\ell,d)-R C(y,d)$ jointly over grid prices, tick schedules and the continuous demand box. With $G_R(x)=\max_d[A_x(d)-R O(d)]$, the two bounds give
+\[
+ (1-\eta)G_{\gamma R}(x)\le D_R(x)\le G_R(x),
+ \qquad \gamma=b^2/(1-\eta).
+\]
+Thus $D_R>0$ supplies a true violation. A nonpositive result certifies ratio at most $\gamma R$.
+
+For a fixed price and $y_i=jh$, maximize the individual dual summand minus $R w_i(y_i+d_i)^2$. It is concave in $d_i$ and an optimizer is
+\[
+ d_i=\operatorname{clip}_{[0,M]}
+ \frac{\ell+K_i v_i-R(w_i+K_i)y_i}{w_i+(R-1)(w_i+K_i)}.
+\]
+This follows by differentiating on the positive-part branch. Beyond the hinge the derivative is nonpositive. At a flat interval the formula selects an endpoint. Calling the optimized summand $g_i(j)$, compute
+\[
+ B_i(t)=\max_{0\le j\le t}\{B_{i-1}(t-j)+g_i(j)\},
+ \quad B_0(0)=0,\quad B_0(t>0)=-\infty .
+\]
+Finish by maximizing $B_n(t)-R((N-t)h)^2/E$ and adding $P+2\ell\sum v_i$. The price maximum gives $D_R$. Each price needs $O(nN^2)$ rational operations using predecessor indices. There are $O(1+\eta^{-1}\log(1+2QH/(\eta L)))$ prices. Products generating prices and sums along a path have polynomial bit lengths. Comparisons use exact rational arithmetic.
+
+For supplied plans test successive $R=1,b,b^2,\ldots$ up to the first nonpositive result, reached by the first grid point above $U$ at latest. The preceding positive test or the lower bound one certifies a lower estimate. The ratio between the upper and lower estimates is at most $b\gamma$.
+
+\paragraph{Optimize the first plan.}
+For fixed demand, tick schedule and price, the dual objective is convex in $x$ because it partially minimizes a jointly convex quadratic over nonnegative recourse variables after dualizing conservation. Thus $D_R$ is convex. A maximizing path supplies a subgradient at the query. In coordinates $(u_i,v_i)$ it is
+\[
+ \left(2w_i a_i u_i,\ 2\ell+2K_i(v_i-r_i)\right),\qquad
+ r_i=(\ell+K_i v_i-w_i d_i)_+/(w_i+K_i).
+\]
+Hold the maximizing demand fixed when differentiating. A positive value gives a separating cut for $\{x:D_R(x)\le0\}$. If the gradient projected onto the budget plane vanishes at a positive value the set is empty. Outside the simplex use its linear cuts. This is an exact rational separation oracle for the surrogate sublevel set.
+
+Write $\rho$ for the optimum true ratio. It is attained by compactness, and the true ratio function is convex by mixing feasible schedules pointwise. Eliminate the last of the $2n$ plan coordinates. The simplex in dimension $m=2n-1$ lies in a radius-$Q$ ball and contains a ball of radius $r_0=Q/(2n m)$ about its barycenter. Mix a true optimizer with every point of that inner ball using weight $\eta/U$ on the ball. By convexity all mixed plans have ratio at most $\rho+\eta\le b\rho$. Hence whenever $R\ge b\rho$ the surrogate sublevel set contains a ball of radius $\eta r_0/U$, since $D_R\le G_R$.
+
+Run the rational central-cut ellipsoid feasibility algorithm \cite{ell} with this radius at each successive trial $1,b,b^2,\ldots$. Stop each trial on a feasible query or when the enclosing volume is below that of the guaranteed ball. The latter outcome rules out $R\ge b\rho$ even if a thinner feasible set exists. The first accepted trial therefore has $R\le b^2\rho$. Its plan has true ratio at most
+\[
+ \gamma b^2\rho=\frac{(1+\eta)^4}{1-\eta}\rho\le(1+\varepsilon)\rho .
+\]
+The trial count, logarithmic radius ratio and rational oracle complexity are polynomial in input length and $1/\varepsilon$. In dimension one interval halving suffices. For higher dimensions finite-precision central cuts use polynomial-bit queries. Appendix~\ref{bits} gives a rational implementation and the bit bounds.
+\end{proof}
+
+The theorem addresses multiplicative cost, not the sign of a near-zero gap. The latter still encodes PARTITION. A fully polynomial scheme by itself does not classify strong NP-hardness of exact rational threshold testing.
+
+\section{Computational checks}
+We tested two separate costs of approximation. A threshold query runs the dynamic program at one ratio. A policy search may require many such calls, although previously generated cuts can reject a candidate cheaply. All runs used a single worker, CPython 3.14.3 on Windows x86-64, rational arithmetic and elapsed wall time on a shared machine. The accompanying \texttt{benchmark.py} records inputs, raw timings and outputs in \texttt{experiments/results.json}.
+
+\paragraph{Threshold queries.}
+Set $M=Q=1$. Alternate triples $(w,a,K)$ between $A=(1,1,0)$ and $B=(2,2,3)$, starting with $A$. Use the no-demand optimum $v_i=1/[w_i(E+S)]$, $u_i=v_i/a_i$ as a myopic plan. At $R=9/8$, run the complete query without early termination. Table~\ref{speed} reports medians of three runs. With eight resources, reducing $\varepsilon$ from one to a quarter raises median time by a factor of about 91. The slowest of the three runs at the latter setting took over a minute. These measurements illustrate cost on small instances and do not estimate an asymptotic exponent.
+\begin{table}[ht]
+\centering
+\caption{Seconds per full threshold query at three tolerances.}\label{speed}
+\begin{tabular}{rrrr}\toprule
+$n$ & $1$ & $1/2$ & $1/4$\\\midrule
+1&0.0093&0.0233&0.0848\\
+2&0.0249&0.0918&0.5702\\
+4&0.0777&0.3939&3.0830\\
+8&0.3982&2.6122&36.3729\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Policy search.}
+Keep $M=Q=1$. Single and Pair use $A$ and $AB$. Free and Sticky each use two copies of $(1,1/3,K)$ with $K=0$ and $99$ respectively. Four uses four Sticky resources, with volume one instead of the four in Theorem 2. Wide uses $(1/8,1/3,0)$ and $(8,2,64)$. Three uses $(1,1,2),(1,3,5),(2,1,0)$. We timed each search once, excluding subsequent certification. All nine cases finished within the 180-second case limit including certification.
+\begin{table}[ht]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Search time, iterations, fresh cuts and worst-case ratios. The final columns give a lower bound on the optimum and an upper bound for the returned plan. All displayed bounds are rounded to nearest.}\label{plans}
+\begin{tabular}{lrrrrrrrr}\toprule
+Case&$\varepsilon$&Seconds&Steps&Cuts&Myopic&Returned&Lower&Upper\\\midrule
+\csname @@input\endcsname policies.tex
+\bottomrule\end{tabular}
+\end{table}
+
+For each of the 18 plans in Table~\ref{plans}, \texttt{check\_results.py} uses exact separation independently of the approximate oracle. Ratio columns show rounded midpoints of rational brackets of width $2^{-14}$. On these seven selected instances every returned plan beats the myopic plan even after accounting for bracket width. For Pair, reducing $\varepsilon$ from $1/2$ to $1/4$ lowers the certified upper bound from about $1.343$ to $1.250$, yet the achieved ratio rises from $1.1544$ to $1.1595$. A feasibility search may accept different points at different tolerances. The guarantee controls the distance to optimality without ordering these points. This small deterministic exercise does not establish typical performance.
+
+\paragraph{Verification boundary.}
+The Lean files cover structural inequalities, the continuous separation equivalence and partition encoding, and selected approximation and rounding lemmas. The complexity arguments, algorithm implementations and timing measurements remain outside the formal proof.
+
+\section{Relation to prior work and scope}
+Banerjee, Deo-Campo Vuong and Kleinberg \cite{wf} allow an adversary to change compatibility in their majorization argument. Here the early resources are permanently insulated and the second decision conserves volume. Goel and Wierman \cite{move} analyze quadratic movement with strongly convex hitting costs. Here the plan sets the feasible recourse mass. Fixed-rank box optimization \cite{box} does not require the two clearing prices. Our cell quadratics before elimination can have full diagonal rank. General robust quadratic programming \cite{robust} gives conic approaches under complete recourse. The special feature here is exact planar separation by type counts. Marginal-price inversion and convex endpoint arguments are standard. We make no priority claim for them. The type-count result is a separation algorithm for a proposed plan, not an exact polynomial-time optimizer over unrestricted heterogeneous plans.
+
+\appendix
+\section{Rational implementation and bit complexity of Theorem 5}
+\label{bits}
+The implementation eliminates early allocation analytically. Use $x_i=v_i/Q$ on the unit simplex $\sum x_i\le1$ and recover $u_i=Q(1-\sum x_j)/(Ew_i a_i)$. This preserves the optimum since the early schedule affects only its own cost. The pulled-back gradient is $Q(g_{v_i}-g_{u_i})$ since $g_{u_i}$ is constant in $i$. Use $m=n$, initial center $\mathbf{1}/(2m)$ and identity shape. Every vertex is within the unit ball about that center. The simplex contains a radius $1/[m(m+1)]$ ball about $\mathbf{1}/(m+1)$ by the coordinate and sum inequalities. The guaranteed radius is therefore $r=\eta/[Um(m+1)]$. Starting the trial sequence at $b^2$ is safe since $\rho\ge1$. The first accepted trial returns the interval $[R/b^2,\gamma R]$ for $\rho$ and a plan attaining the upper guarantee.
+
+\paragraph{Finite-precision central cuts.}
+Here is an explicit variant of the central-cut method \cite{ell}. For $m\ge2$ write the current shape as $A\succ0$ and center as $z$. A nonzero normal $g$ retains $g^\top(x-z)\le0$. Put $v=Ag$, $s=g^\top v$. The ideal replacement is
+\[
+ z'=z-\frac{v}{(m+1)\sqrt{s}},\qquad
+ B=\frac{m^2}{m^2-1}\left(A-\frac{2vv^\top}{(m+1)s}\right).
+\]
+In coordinates mapping the old ellipsoid to the unit ball, let $t\in[-1,0]$ be the coordinate along the cut normal and $h\le1-t^2$ the squared orthogonal length. Containment follows from
+$((m+1)t+1)^2+(m^2-1)h\le m^2$.
+The relative squared radii are $m^2/(m+1)^2$ along the normal and $m^2/(m^2-1)$ otherwise. Hence $A/4\preceq B\preceq 4A/3$. The ideal log volume ratio is at most $-1/[2(m+1)]$ since $\log(m/(m+1))\le -1/(m+1)$ and $(m-1)\log(1+1/(m^2-1))/2\le1/[2(m+1)]$.
+
+At step $i$ starting at zero set $\delta=1/(64m^2)$ and use a dyadic mesh $1/D$ with $D$ the first power of two strictly above $2m4^{i+1}/\delta$. Compute a dyadic $u$ with $1-\delta\le u\sqrt{s}\le1$ by integer square root of $\lfloor 2^{2k}/s\rfloor$ divided by $2^k$, choosing $2^k\ge\sqrt{s}/\delta$. Replace $1/\sqrt{s}$ by $u$ and round the center down to the mesh. In the $B^{-1}$ norm the inverse-root error is at most $\delta/m$. The center rounding contributes at most $\sqrt m\,2^{i+1}/D\le\delta$, since inductively $B\succeq 4^{-(i+1)}I$. Thus $C=(1+2\delta)^2B$ covers the shifted ellipsoid.
+
+Round $C$ entrywise down on the same mesh and add $(m/D)I$. Symmetry is preserved. The entrywise error has spectral norm at most $m/D$, so the stored shape $A_+$ satisfies
+\[
+ C\preceq A_+\preceq C+(2m/D)I\preceq(1+\delta)C.
+\]
+This closes the induction and costs at most $3m\delta$ in log volume. The net log ratio is at most $-1/(4m)$. If $j$ is the bit length of $\lfloor1/r\rfloor$, then $4m^2j+1$ cuts reduce volume strictly below that of a radius-$r$ ball. For $m=1$ the initial interval has radius one and $j+1$ bisections suffice. Exhaustion certifies only that the required ball cannot fit.
+
+\paragraph{Bit accounting.}
+Let $B_0$ be the total rational input length including $\varepsilon$. The logarithms of $U$, $1/r$ and the positive-price range (when nonempty) are bounded by a polynomial in $B_0$. Every $\lceil1/\eta\rceil$ price or ratio steps increase the value by a factor at least two by Bernoulli's inequality. Rational powers therefore take polynomially many bits, even when represented by repeated multiplication without cancellation. Each trial starts afresh. With $A_+\preceq 2A$, shape entries have magnitude at most $2^{i+1}$ and center shifts have Euclidean length at most $2^{i/2}+1$. Both stored arrays have $O(i+\log(m+1))$ bits per entry.
+
+At a query each local table entry uses a constant number of rational operations after the global sums and grids are formed. Clear denominators once per price using a common multiple of the local denominators and the early tick charge. Its bit length is at most the sum of their bit lengths. Each dynamic-program entry is a sum of at most $n$ scaled integers, regardless of the number of paths. Backtracking supplies rational cuts of polynomial length. A strictly positive path at any price already gives a valid cut. Acceptance requires scanning the entire grid and a nonpositive exact rational maximum. The additive acceptance tolerance is zero, independent of cost units. Cached cuts are reused only at the same trial ratio. Their coefficients are never updated recursively.
+
+The normal, $s$, and each unrounded update have polynomial bit length because matrix products here use bounded-depth sums of polynomially many polynomial-bit terms. A nonzero rational $s$ therefore also has polynomially bounded $|\log s|$. Integer square root and dyadic rounding require polynomial bit operations. The rounding schedule prevents the intermediate denominators from accumulating through successive iterations. This establishes a bit bound without assuming a real-arithmetic oracle. It does not imply fast runtime for high accuracy.
+
+\subsection*{Use of AI tools}
+OpenAI Codex agents assisted with mathematical derivations, proofs, implementation, automated adversarial checks and drafting. Final preparation used GPT-6 in Codex. The author retains responsibility for the manuscript.
+
+\begin{thebibliography}{4}
+\bibitem{wf} S. Banerjee, R. N. Deo-Campo Vuong and R. Kleinberg. \href{https://arxiv.org/abs/2603.26893}{Water-Filling is Universally Minimax Optimal}. 2026.
+\bibitem{move} G. Goel and A. Wierman. \href{https://proceedings.mlr.press/v89/goel19a.html}{An Online Algorithm for Smoothed Regression and LQR Control}. AISTATS, 2019.
+\bibitem{box} M. Hlad\'ik, M. \v{C}ern\'y and M. Rada. \href{https://arxiv.org/abs/1911.10877}{A new polynomially solvable class of quadratic optimization problems with box constraints}. arXiv:1911.10877.
+\bibitem{robust} A. Mittal, C. Gokalp and G. A. Hanasusanto. \href{https://optimization-online.org/wp-content/uploads/2017/06/6063.pdf}{Robust Quadratic Programming with Mixed-Integer Uncertainty}. arXiv:1706.01949.
+\bibitem{part} R. M. Karp. \href{https://doi.org/10.1007/978-1-4684-2001-2_9}{Reducibility among combinatorial problems}. Complexity of Computer Computations, 1972.
+\bibitem{knap} R. Levi, G. Perakis and G. Romero. \href{https://www.sciencedirect.com/science/article/abs/pii/S0167637714000868}{A continuous knapsack problem with separable convex utilities: Approximation algorithms and applications}. Operations Research Letters 42(5), 367--373, 2014.
+\bibitem{ell} M. Gr\"otschel, L. Lov\'asz and A. Schrijver. \href{https://www.mpi-inf.mpg.de/fileadmin/inf/d1/ellipsoid-lovasz.pdf}{Geometric Algorithms and Combinatorial Optimization}, Section 3.2, The Central-Cut Ellipsoid Method.
+\end{thebibliography}
+\end{document}
+
+

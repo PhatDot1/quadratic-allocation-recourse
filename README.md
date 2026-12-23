@@ -2,7 +2,7 @@
 
 Patrick S J Loughran · Research manuscript and reproducibility materials
 
-[Preprint](paper/preprint.pdf) · [Zenodo preprint, 23 December 2026](https://doi.org/10.5281/zenodo.25558782) · [Anonymous paper](paper/anonymous.pdf) · [Source](paper/main.tex) · [Measurements](experiments/results.json)
+[Preprint v1.1.0](paper/preprint.pdf) · [Zenodo v1.0.0, 23 December 2026](https://doi.org/10.5281/zenodo.25558782) · [Anonymous paper](paper/anonymous.pdf) · [Source](paper/main.tex) · [Measurements](experiments/results.json)
 
 How much does moving reserved work help when demand is unknown? Exact threshold testing at a supplied plan is NP-complete for unrestricted types. Both evaluation and policy optimization admit fully polynomial approximation schemes. Exact hardness of optimizing the plan itself remains open here.
 
@@ -13,6 +13,12 @@ How much does moving reserved work help when demand is unknown? Exact threshold 
 | 4 | hardness_check.py, lean/Hardness.lean | Partition instances, continuous equivalence and encoding |
 | 5 | approx.py, oracle.py, ellipsoid.py, lean/Theorem5.lean | Approximate oracle and outer search, formal lemmas including DP and conditional guarantees |
 | Computational checks | benchmark.py, check_results.py | Timings and exact sign checks at saved bracket endpoints |
+
+## Version notes
+
+Version 1.1.0 spells out the cap domain in Theorem 1 and the ratio-weighted comparator perturbation in Theorem 2. Theorem 4 already supplies rational bisection and distinguishes testing a supplied plan from optimizing one. The [original PDF](paper/v1.0.0/preprint.pdf) retains its version-specific DOI. The citation file identifies that deposited edition.
+
+The [companion Lean project](https://github.com/PhatDot1/quadratic-separation-lean) proves rational threshold existence and the normalized primal equivalence for all positive integer inputs. Its final theorem quantifies over every admissible response. Polynomial bit bounds remain a paper proof.
 
 ## Replay
 
