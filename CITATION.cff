@@ -6,3 +6,12 @@ authors:
   - family-names: Loughran
     given-names: Patrick S J
 license: MIT
+repository-code: "https://github.com/PhatDot1/quadratic-allocation-recourse"
+preferred-citation:
+  type: unpublished
+  title: "Two-Stage Online Quadratic Allocation with Recourse"
+  authors:
+    - family-names: Loughran
+      given-names: Patrick S J
+  doi: "10.5281/zenodo.25558782"
+  version: "1.0.0"

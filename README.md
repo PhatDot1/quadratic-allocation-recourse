@@ -2,7 +2,7 @@
 
 Patrick S J Loughran · Research manuscript and reproducibility materials
 
-[Preprint](paper/preprint.pdf) · [Anonymous paper](paper/main.pdf) · [Source](paper/main.tex) · [Measurements](experiments/results.json)
+[Preprint](paper/preprint.pdf) · [Reserved DOI](https://doi.org/10.5281/zenodo.25558782) · [Anonymous paper](paper/anonymous.pdf) · [Source](paper/main.tex) · [Measurements](experiments/results.json)
 
 How much does moving reserved work help when demand is unknown? Exact threshold testing at a supplied plan is NP-complete for unrestricted types. Both evaluation and policy optimization admit fully polynomial approximation schemes. Exact hardness of optimizing the plan itself remains open here.
 
@@ -35,9 +35,9 @@ The second command combines the Lean and Python suites. With the pinned packages
 
 From paper/ run each command twice with pdfLaTeX, TikZ, setspace, microtype, booktabs, hyperref and AMS packages installed.
 
-    pdflatex -no-shell-escape main.tex
+    pdflatex -no-shell-escape anonymous.tex
     pdflatex -no-shell-escape preprint.tex
 
 The included tables and plot allow offline compilation. Regenerate the policy rows and coordinates from the repository root with `python -B check_results.py --write` and `python -B plot_curve.py --write`. PDF metadata and wall times can vary. Check archived file bytes before rebuilding with `sha256sum -c SHA256SUMS`.
 
-MIT covers code, proofs and experiment data. Manuscript text and typeset figures are reserved to the author. See paper/RIGHTS.md. OpenAI Codex agents assisted with the mathematics, formalization, implementation and writing.
+MIT covers code, proofs and experiment data. The Zenodo edition carries its own license. See paper/RIGHTS.md. OpenAI Codex agents assisted with the mathematics, formalization, implementation and writing.

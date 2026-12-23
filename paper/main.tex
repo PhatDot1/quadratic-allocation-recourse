@@ -10,9 +10,14 @@
 \usepackage{tikz,setspace}
 \definecolor{tealblue}{RGB}{0,102,118}
 \onehalfspacing
-\ifdefined\NamedAuthor\author{\NamedAuthor}\else\author{}\fi
+\ifdefined\AnonymousReview\author{}\else\author{Patrick S J Loughran}\fi
 \setlength{\emergencystretch}{2em}
+\ifdefined\AnonymousReview
 \date{}
+\else
+\hypersetup{pdfauthor={Patrick S J Loughran},pdftitle={Two-Stage Online Quadratic Allocation with Recourse},pdfsubject={Preprint v1.0.0, DOI 10.5281/zenodo.25558782}}
+\date{\small Preprint v1.0.0\quad\href{https://doi.org/10.5281/zenodo.25558782}{doi:10.5281/zenodo.25558782}}
+\fi
 \begin{document}
 \maketitle
 \begin{abstract}
